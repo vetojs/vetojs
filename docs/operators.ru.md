@@ -39,7 +39,8 @@ const row = JSON.parse('{ "id": "p1", "secret": "true" }');
 ability.can("read", "post", row); // false — неизвестно, запрет срабатывает
 
 // deny("read", "post", { where: { status: "archived" } })
-ability.can("read", "post", { id: "p1" }); // false — status нет, запрет срабатывает
+const partial = JSON.parse('{ "id": "p1" }');
+ability.can("read", "post", partial); // false — status нет, запрет срабатывает
 ```
 
 ## `null` — это значение

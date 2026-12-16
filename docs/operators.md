@@ -39,7 +39,8 @@ const row = JSON.parse('{ "id": "p1", "secret": "true" }');
 ability.can("read", "post", row); // false — unknown, the deny fires
 
 // deny("read", "post", { where: { status: "archived" } })
-ability.can("read", "post", { id: "p1" }); // false — status is missing, the deny fires
+const partial = JSON.parse('{ "id": "p1" }');
+ability.can("read", "post", partial); // false — status is missing, the deny fires
 ```
 
 ## `null` is a value
