@@ -18,6 +18,8 @@ allow("update", "post", {
 
 Sibling keys mean **and**; `and`, `or` and `not` group explicitly. A key naming a [relation](./relations.md) steps into the related row.
 
+`and`, `or` and `not` belong to the shorthand itself, so a field carrying one of those names cannot be written in it — such a column asks for the [stored tree](#the-stored-tree) form, where the field name is data. In `values` only `and` is taken.
+
 ## Operators by field type
 
 | Field | Operators |
