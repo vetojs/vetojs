@@ -17,11 +17,11 @@
 		"casl-alternative",
 		"typescript"
 	],
-	"homepage": "https://github.com/ivan-yuldashev/vetojs#readme",
-	"bugs": "https://github.com/ivan-yuldashev/vetojs/issues",
+	"homepage": "https://github.com/vetojs/vetojs#readme",
+	"bugs": "https://github.com/vetojs/vetojs/issues",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/ivan-yuldashev/vetojs.git",
+		"url": "git+https://github.com/vetojs/vetojs.git",
 		"directory": "packages/core"
 	},
 	"license": "MIT",
