@@ -102,6 +102,8 @@ describe("the entry point's surface", () => {
 			| "lt"
 			| "lte"
 			| "contains"
+			| "startsWith"
+			| "endsWith"
 			| "exists"
 			| "has"
 			| "hasAny"

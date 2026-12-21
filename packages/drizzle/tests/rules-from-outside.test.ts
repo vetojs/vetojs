@@ -3,12 +3,16 @@ import { buildAbility, defineAbilities, parseRules, shape } from "@vetojs/core";
 import { sql } from "drizzle-orm";
 import {
 	bigint,
+	customType,
 	date,
 	integer,
 	numeric,
+	PgDialect,
+	pgEnum,
 	pgTable,
 	text,
 	timestamp,
+	uuid,
 } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -24,10 +28,28 @@ type Item = {
 	stamp: string | null;
 	day: string | null;
 	big: bigint | null;
+	uid: string | null;
+	mood: string | null;
+	code: string | null;
 };
 
 const ac = defineAbilities({
 	resources: { item: { schema: shape<Item>(), actions: ["read"] } },
+});
+
+const mood = pgEnum("mood", ["happy", "sad"]);
+
+const escapedText = customType<{ data: string; driverData: string }>({
+	dataType: () => "text",
+	toDriver: (value) =>
+		value.replace(
+			/[%_\\]/g,
+			(character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+		),
+	fromDriver: (value) =>
+		value.replace(/%[0-9A-F]{2}/g, (match) =>
+			String.fromCharCode(Number.parseInt(match.slice(1), 16)),
+		),
 });
 
 const items = pgTable("items", {
@@ -40,12 +62,16 @@ const items = pgTable("items", {
 	stamp: timestamp("stamp", { mode: "string" }),
 	day: date("day"),
 	big: bigint("big", { mode: "bigint" }),
+	uid: uuid("uid"),
+	mood: mood("mood"),
+	code: escapedText("code"),
 });
 
 const client = new PGlite();
 const db = drizzle(client);
 
 beforeAll(async () => {
+	await db.execute(sql`create type mood as enum ('happy', 'sad')`);
 	await db.execute(sql`
 		create table items (
 			id text primary key,
@@ -56,14 +82,17 @@ beforeAll(async () => {
 			at timestamp,
 			stamp timestamp,
 			day date,
-			big bigint
+			big bigint,
+			uid uuid,
+			mood mood,
+			code text
 		)
 	`);
 	await db.execute(sql`
 		insert into items values
-			('a', 'hello', 1, 1.5, '{x}', '2026-01-01', '2026-01-01', '2026-01-01', 4611686018427387904),
-			('b', 'world', 2, 2.5, '{y}', '2026-06-01', '2026-06-01', '2026-06-01', 1),
-			('c', null, null, null, null, null, null, null, null)
+			('a', 'hello', 1, 1.5, '{x}', '2026-01-01', '2026-01-01', '2026-01-01', 4611686018427387904, '00000000-0000-0000-0000-000000000001', 'happy', 'a%25b%5Fc%5Cd'),
+			('b', 'world', 2, 2.5, '{y}', '2026-06-01', '2026-06-01', '2026-06-01', 1, '00000000-0000-0000-0000-000000000002', 'sad', 'x%25y'),
+			('c', null, null, null, null, null, null, null, null, null, null, null)
 	`);
 });
 
@@ -191,4 +220,95 @@ describe("a rule parseRules accepts, on a column it does not fit", () => {
 			expect(["refused", "faithful"]).toContain(await outcome(vetoed(where)));
 		});
 	}
+});
+
+describe("a text match on a column that is not plain SQL text", () => {
+	const cases: [name: string, where: object][] = [
+		[
+			"contains on a uuid column",
+			{ field: "uid", op: "contains", value: "0000-0000" },
+		],
+		[
+			"startsWith on a uuid column",
+			{ field: "uid", op: "startsWith", value: "00000000-0000" },
+		],
+		[
+			"endsWith on a uuid column",
+			{ field: "uid", op: "endsWith", value: "0001" },
+		],
+		[
+			"contains on an enum column",
+			{ field: "mood", op: "contains", value: "app" },
+		],
+		[
+			"startsWith on an enum column",
+			{ field: "mood", op: "startsWith", value: "ha" },
+		],
+		[
+			"endsWith on an enum column",
+			{ field: "mood", op: "endsWith", value: "py" },
+		],
+		[
+			"contains on a numeric column",
+			{ field: "amount", op: "contains", value: "." },
+		],
+		[
+			"startsWith on a numeric column",
+			{ field: "amount", op: "startsWith", value: "1." },
+		],
+		[
+			"endsWith on a numeric column",
+			{ field: "amount", op: "endsWith", value: "50" },
+		],
+		[
+			"contains on a date column read as a string",
+			{ field: "day", op: "contains", value: "2026" },
+		],
+		[
+			"startsWith on a date column read as a string",
+			{ field: "day", op: "startsWith", value: "2026-" },
+		],
+		[
+			"endsWith on a timestamp column read as a string",
+			{ field: "stamp", op: "endsWith", value: "00:00:00" },
+		],
+		[
+			"contains on a custom column that encodes metacharacters",
+			{ field: "code", op: "contains", value: "%" },
+		],
+		[
+			"startsWith on a custom column that encodes metacharacters",
+			{ field: "code", op: "startsWith", value: "a%" },
+		],
+		[
+			"endsWith on a custom column that encodes metacharacters",
+			{ field: "code", op: "endsWith", value: "_c\\d" },
+		],
+	];
+
+	for (const [name, where] of cases) {
+		it(`${name}: selects what can() allows, under allow and under deny`, async () => {
+			expect(await outcome(permitted(where))).toBe("faithful");
+			expect(await outcome(vetoed(where))).toBe("faithful");
+		});
+	}
+
+	it("casts a non-text column to text, and leaves a text column indexable", () => {
+		const dialect = new PgDialect();
+		const uuidSql = dialect.sqlToQuery(
+			toDrizzle(
+				{ field: "uid", op: "startsWith", value: "0000" } as never,
+				items,
+			),
+		).sql;
+		const textSql = dialect.sqlToQuery(
+			toDrizzle(
+				{ field: "title", op: "startsWith", value: "h" } as never,
+				items,
+			),
+		).sql;
+
+		expect(uuidSql).toContain("::text");
+		expect(textSql).not.toContain("::text");
+	});
 });

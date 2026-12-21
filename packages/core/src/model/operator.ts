@@ -9,6 +9,8 @@ export const ConditionOperator = {
 	LessThan: "lt",
 	LessThanOrEqual: "lte",
 	Contains: "contains",
+	StartsWith: "startsWith",
+	EndsWith: "endsWith",
 	Exists: "exists",
 	Has: "has",
 	HasAny: "hasAny",

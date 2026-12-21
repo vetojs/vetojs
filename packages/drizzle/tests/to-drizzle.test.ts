@@ -226,6 +226,48 @@ describe("toDrizzle — conformance with the engine (identity over a NULL grid)"
 		]);
 	});
 
+	it("startsWith: prefix match, NULL decidably out", async () => {
+		await expectIdentity([
+			allow("read", "post", { where: { status: { startsWith: "pub" } } }),
+		]);
+	});
+
+	it("endsWith: suffix match, NULL decidably out", async () => {
+		await expectIdentity([
+			allow("read", "post", { where: { status: { endsWith: "ed" } } }),
+		]);
+	});
+
+	it("startsWith and endsWith with an empty string match every non-null value", async () => {
+		const prefixed = await expectIdentity([
+			allow("read", "post", { where: { status: { startsWith: "" } } }),
+		]);
+		expect(prefixed).not.toContain("null-status");
+
+		const suffixed = await expectIdentity([
+			allow("read", "post", { where: { status: { endsWith: "" } } }),
+		]);
+		expect(suffixed).not.toContain("null-status");
+	});
+
+	it("a deny through startsWith survives the negation", async () => {
+		const visible = await expectIdentity([
+			allow("read", "post"),
+			deny("read", "post", { where: { status: { startsWith: "pub" } } }),
+		]);
+		expect(visible).not.toContain("published");
+		expect(visible).toContain("null-status");
+	});
+
+	it("a deny through endsWith survives the negation", async () => {
+		const visible = await expectIdentity([
+			allow("read", "post"),
+			deny("read", "post", { where: { status: { endsWith: "shed" } } }),
+		]);
+		expect(visible).not.toContain("published");
+		expect(visible).toContain("null-status");
+	});
+
 	it("exists: true → IS NOT NULL, false → IS NULL", async () => {
 		await expectIdentity([
 			allow("read", "post", { where: { authorId: { exists: true } } }),
@@ -524,6 +566,25 @@ describe("toDrizzle — edge semantics", () => {
 				["views", "lt", "100", [], ["null-views"]],
 				["views", "lte", "100", [], ["null-views"]],
 				["views", "contains", "0", [], ["null-views"]],
+				["views", "startsWith", "2", [], ["null-views"]],
+				["views", "endsWith", "0", [], ["null-views"]],
+				["views", "startsWith", 2, [], EVERY_ROW],
+				["status", "startsWith", 200, [], EVERY_ROW],
+				["status", "endsWith", 200, [], EVERY_ROW],
+				[
+					"tag",
+					"startsWith",
+					"a",
+					["published"],
+					["draft", "null-author", "null-status", "null-views"],
+				],
+				[
+					"tag",
+					"endsWith",
+					"pha",
+					["published"],
+					["draft", "null-author", "null-status", "null-views"],
+				],
 				["views", "in", [200, "10"], ["published"], ["null-views"]],
 				["views", "nin", [200, "10"], ["null-views"], ["published"]],
 				["status", "eq", 200, [], ["null-status"]],
@@ -690,6 +751,59 @@ describe("toDrizzle — edge semantics", () => {
 			]);
 
 			expect(visible).toContain(holder);
+		}
+	});
+
+	it("LIKE metacharacters in startsWith and endsWith are matched literally", async () => {
+		await db.insert(posts).values(
+			(
+				[
+					["sw-percent", "p%q-tail"],
+					["sw-other", "pXq-tail"],
+					["sw-underscore", "u_v-tail"],
+					["sw-other2", "uXv-tail"],
+					["sw-backslash", "b\\c-tail"],
+					["ew-percent", "tail-p%q"],
+					["ew-other", "tail-pXq"],
+					["ew-underscore", "tail-u_v"],
+					["ew-other2", "tail-uXv"],
+					["ew-backslash", "tail-b\\c"],
+					["sw-end-backslash", "x\\y"],
+					["sw-end-percent", "x%y"],
+					["ew-end-backslash", "tail-x\\"],
+					["ew-end-percent", "tail-x%"],
+				] as const
+			).map(([id, status]) => ({
+				id,
+				authorId: "u3",
+				status,
+				views: 1,
+				publishedAt: null,
+				tag: null,
+				labels: null,
+			})),
+		);
+
+		for (const [op, needle, holder] of [
+			["startsWith", "p%q", "sw-percent"],
+			["startsWith", "u_v", "sw-underscore"],
+			["startsWith", "b\\c", "sw-backslash"],
+			["endsWith", "%q", "ew-percent"],
+			["endsWith", "_v", "ew-underscore"],
+			["endsWith", "b\\c", "ew-backslash"],
+			["startsWith", "x\\", "sw-end-backslash"],
+			["endsWith", "x\\", "ew-end-backslash"],
+		] as const) {
+			const visible = await expectIdentity([
+				{
+					effect: "allow",
+					action: "read",
+					resource: "post",
+					where: { field: "status", op, value: needle },
+				},
+			]);
+
+			expect(visible, `${op} ${needle}`).toEqual([holder]);
 		}
 	});
 });

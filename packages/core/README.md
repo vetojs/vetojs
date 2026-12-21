@@ -113,7 +113,7 @@ allow("read", "post", { where: { status: "archived" } });
 - [`withEnv(ability, env)`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/ability.md#withenv--the-requests-environment) — binds the environment of one request — the hour, the IP, whether the session passed MFA — when the declarations name an `env` and rules read it in `when`.
 - [`parseRules(json)`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/parse.md) — checks untrusted rule JSON at the boundary.
 - [`markLoaded`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/relations.md) — a copy of a row with a relation set, or with the relations a serializer dropped filled back in.
-- `ConditionOperator` — `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `contains`, `exists`, `has`, `hasAny`, `hasAll`; `{ ref: "field" }` in place of a value [compares two fields](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/conditions.md#comparing-two-fields) of the row.
+- `ConditionOperator` — `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `endsWith`, `exists`, `has`, `hasAny`, `hasAll`; `{ ref: "field" }` in place of a value [compares two fields](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/conditions.md#comparing-two-fields) of the row.
 - `ForbiddenError`, `RelationNotLoadedError` — the only two classes in the package.
 
 What `ability` can do:
@@ -190,7 +190,7 @@ ability.can("update", "post", post);
 ## How it's built
 
 - **Types infer themselves.** One `defineAbilities` declaration — from there your editor fills in actions, resources, fields and operators. No hand-written generics, no `any`.
-- **Small, with nothing underneath.** Building an ability and checking a row is 3.7 kB gzip; with validation of the rules that arrived, 5.4 kB. 0 dependencies, ESM only, `sideEffects: false`.
+- **Small, with nothing underneath.** Building an ability and checking a row is 3.8 kB gzip; with validation of the rules that arrived, 5.4 kB. 0 dependencies, ESM only, `sideEffects: false`.
 - **No hidden state.** Bar two error classes, there are no classes in the package. `buildAbility` mutates nothing and caches nothing between requests.
 - **Runs anywhere JavaScript does.** Node, the browser, Cloudflare Workers, Vercel Edge, Deno, Bun — the same bundle, with no platform branches.
 
@@ -201,7 +201,7 @@ CASL is the most widely used authorization library in the ecosystem. If you are 
 | Task | CASL | @vetojs/core |
 |---|---|---|
 | Dependencies | 1 direct, 4 in the tree | **0** |
-| Build an ability and check a row | 6.3 kB gzip | **3.7 kB gzip** |
+| Build an ability and check a row | 6.3 kB gzip | **3.8 kB gzip** |
 | Send permissions to the client | rebuild: `createMongoAbility(rules)` | the same array: `buildAbility(ac, rules)` |
 | Declare actions and resources | list them as pairs in a generic | inferred from `defineAbilities` |
 | Filter a database query | an adapter per ORM, and none for SQL | `ability.where()` returns a condition tree the `WHERE` is built from |

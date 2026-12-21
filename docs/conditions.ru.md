@@ -26,7 +26,7 @@ allow("update", "post", {
 |---|---|
 | любой скаляр | `eq ne in nin exists` и голое значение вместо `eq` |
 | `number`, `Date` | ещё `gt gte lt lte` |
-| `string` | ещё `contains` |
+| `string` | ещё `contains`, `startsWith`, `endsWith` |
 | массив скаляров | `has hasAny hasAll exists` |
 | объект или массив объектов | `exists` |
 

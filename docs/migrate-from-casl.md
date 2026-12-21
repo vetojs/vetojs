@@ -73,10 +73,10 @@ Conditions go under `where`, apart from fields and values ([writes](./mutations.
 | `$eq $ne $in $nin $gt $gte $lt $lte` | `eq ne in nin gt gte lt lte` |
 | `{ $exists: false }` | `{ exists: false }` |
 | `$and` `$or` `$not` | `and` `or` `not` |
-| `{ $regex: /release/ }` | `{ contains: "release" }` — substring only |
+| `{ $regex: /release/ }` | `{ contains: "release" }` — substring only; `startsWith` / `endsWith` cover `^…` and `…$` |
 | `{ comments: { $elemMatch: { spam: true } } }` | `{ comments: { some: { spam: true } } }` — a declared [relation](./relations.md) |
 
-No equivalent: `$where`, `$regex` beyond a substring, `$size`, `$mod`, `$all`, `$nor` — none can be stored as data or compiled to SQL. Lift such a condition into a column: `commentCount` instead of `$size`, a flag instead of `$where`. To compare two fields of a row, use [`ref`](./conditions.md#comparing-two-fields).
+No equivalent: `$where`, `$regex` beyond `contains`, `startsWith` and `endsWith`, `$size`, `$mod`, `$all`, `$nor` — none can be stored as data or compiled to SQL. Lift such a condition into a column: `commentCount` instead of `$size`, a flag instead of `$where`. To compare two fields of a row, use [`ref`](./conditions.md#comparing-two-fields).
 
 ## Checking
 

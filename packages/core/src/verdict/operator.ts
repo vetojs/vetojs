@@ -80,12 +80,16 @@ const memberVerdict = (actual: unknown, expected: unknown): Verdict => {
 	return result;
 };
 
-const containsVerdict = (actual: unknown, expected: unknown): Verdict => {
+const textMatchVerdict = (
+	actual: unknown,
+	expected: unknown,
+	matches: (value: string, part: string) => boolean,
+): Verdict => {
 	if (typeof expected !== "string" || actual === null) {
 		return false;
 	}
 
-	return typeof actual === "string" ? actual.includes(expected) : undefined;
+	return typeof actual === "string" ? matches(actual, expected) : undefined;
 };
 
 const overElements = (
@@ -140,7 +144,17 @@ export const evaluateOperator = (
 		case ConditionOperator.LessThanOrEqual:
 			return ordered(actual, expected, (sign) => sign <= 0);
 		case ConditionOperator.Contains:
-			return containsVerdict(actual, expected);
+			return textMatchVerdict(actual, expected, (value, part) =>
+				value.includes(part),
+			);
+		case ConditionOperator.StartsWith:
+			return textMatchVerdict(actual, expected, (value, prefix) =>
+				value.startsWith(prefix),
+			);
+		case ConditionOperator.EndsWith:
+			return textMatchVerdict(actual, expected, (value, suffix) =>
+				value.endsWith(suffix),
+			);
 		case ConditionOperator.Exists:
 			return typeof expected === "boolean"
 				? (actual !== null) === expected

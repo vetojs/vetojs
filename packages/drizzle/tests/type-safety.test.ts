@@ -53,6 +53,10 @@ it("type guarantees (checked by tsc)", () => {
 	allow("read", "post", { where: { views: { eq: "ten" } } });
 	// @ts-expect-error contains is string-only
 	allow("read", "post", { where: { views: { contains: "x" } } });
+	// @ts-expect-error startsWith is string-only
+	allow("read", "post", { where: { views: { startsWith: "x" } } });
+	// @ts-expect-error endsWith is string-only
+	allow("read", "post", { where: { views: { endsWith: "x" } } });
 	// @ts-expect-error gt is numeric-only (title is string)
 	allow("read", "post", { where: { title: { gt: 5 } } });
 	// @ts-expect-error unknown payload field

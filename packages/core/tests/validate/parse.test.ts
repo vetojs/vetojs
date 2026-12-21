@@ -23,6 +23,24 @@ describe("parseRules", () => {
 			expectTypeOf(result.rules).toEqualTypeOf<CheckedRules>();
 		});
 
+		it("accepts the string prefix and suffix operators", () => {
+			const input = [
+				{
+					effect: "allow",
+					action: "read",
+					resource: "post",
+					where: { field: "title", op: "startsWith", value: "a" },
+				},
+				{
+					effect: "allow",
+					action: "read",
+					resource: "post",
+					where: { field: "title", op: "endsWith", value: "z" },
+				},
+			];
+			expect(parseRules(input)).toEqual({ ok: true, rules: input });
+		});
+
 		it("accepts an empty array", () => {
 			expect(parseRules([])).toEqual({ ok: true, rules: [] });
 		});
@@ -649,6 +667,22 @@ describe("the refusals each level relies on", () => {
 			'rules[0].where.value: expected a string for "contains"',
 		],
 		[
+			{ where: node("title", "startsWith", 5) },
+			'rules[0].where.value: expected a string for "startsWith"',
+		],
+		[
+			{ where: node("title", "startsWith", null) },
+			'rules[0].where.value: expected a string for "startsWith"',
+		],
+		[
+			{ where: node("title", "endsWith", true) },
+			'rules[0].where.value: expected a string for "endsWith"',
+		],
+		[
+			{ where: node("title", "endsWith", {}) },
+			'rules[0].where.value: expected a string for "endsWith"',
+		],
+		[
 			{ where: node("views", "gt", null) },
 			'rules[0].where.value: expected a number for "gt"',
 		],
@@ -919,6 +953,8 @@ describe("a comparison of two fields", () => {
 		for (const [key, node] of [
 			["where", { field: "a", op: "gte", ref: "b", value: 1 }],
 			["where", { field: "a", op: "contains", ref: "b" }],
+			["where", { field: "a", op: "startsWith", ref: "b" }],
+			["where", { field: "a", op: "endsWith", ref: "b" }],
 			["where", { field: "a", op: "gte", ref: "" }],
 			["where", { field: "a", op: "gte", ref: 7 }],
 			["values", { field: "a", op: "gte", ref: "b" }],

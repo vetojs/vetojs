@@ -11,6 +11,8 @@ What each comparison answers, including on data that does not fit. How to write 
 | `in` / `nin` | the value is / is not in the list | membership uses `eq`; the list may hold `null` |
 | `gt` `gte` `lt` `lte` | ordered comparison | both sides numeric (number, bigint, `Date`); strings are compared by equality only |
 | `contains` | the string contains the substring | case-sensitive |
+| `startsWith` | the string starts with the prefix | case-sensitive |
+| `endsWith` | the string ends with the suffix | case-sensitive |
 | `exists` | present for `true`, empty for `false` | `0`, `false` and `""` are present, `null` is empty |
 | `has` | the array holds the element | |
 | `hasAny` | the array holds at least one of the list | |
