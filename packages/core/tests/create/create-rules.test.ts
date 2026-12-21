@@ -64,6 +64,36 @@ describe("createRules", () => {
 		});
 	});
 
+	it("compiles the string prefix and suffix operators", () => {
+		expect(
+			allow("read", "post", { where: { status: { startsWith: "pub" } } }),
+		).toEqual({
+			effect: "allow",
+			action: "read",
+			resource: "post",
+			where: { field: "status", op: "startsWith", value: "pub" },
+		});
+		expect(
+			allow("read", "post", { where: { status: { endsWith: "ed" } } }),
+		).toEqual({
+			effect: "allow",
+			action: "read",
+			resource: "post",
+			where: { field: "status", op: "endsWith", value: "ed" },
+		});
+		expect(
+			allow(
+				"update",
+				{ post: ["status"] },
+				{ values: { status: { endsWith: "ed" } } },
+			).values,
+		).toEqual({ field: "status", op: "endsWith", value: "ed" });
+		// @ts-expect-error startsWith is string-only
+		allow("read", "post", { where: { views: { startsWith: "1" } } });
+		// @ts-expect-error endsWith is string-only
+		allow("read", "post", { where: { views: { endsWith: "0" } } });
+	});
+
 	it("deny builds a deny rule", () => {
 		expect(deny("update", { post: ["views"] })).toEqual({
 			effect: "deny",

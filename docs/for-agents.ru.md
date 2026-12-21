@@ -55,7 +55,7 @@ ability.can("update", "post", post);
 | `markLoaded` | `(row, relation, value) => row`<br>`(row, relations) => row` | копия с заданной связью; `null` — загружено, но пусто. С формой `{ author: null, comments: [] }` заполняет связи, которые выбросил сериализатор |
 | `ForbiddenError` | класс | `.action`, `.resource`, `.violations?`; проверяйте через `ForbiddenError.is(error)` |
 | `RelationNotLoadedError` | класс | `.relation` |
-| `ConditionOperator` | константный объект | тринадцать операторов — для кода, который обходит `where()` |
+| `ConditionOperator` | константный объект | пятнадцать операторов — для кода, который обходит `where()` |
 
 | Метод `ability` | Возвращает | Для чего |
 |---|---|---|
@@ -77,7 +77,7 @@ ability.can("update", "post", post);
 where: {
 	status: "published",                  // eq
 	views: { gte: 100 },                  // number, Date: gt gte lt lte
-	title: { contains: "release" },       // string
+	title: { contains: "release" },       // строка: contains | startsWith | endsWith
 	authorId: { in: ["u1", "u2"] },
 	deletedAt: { exists: false },
 	tags: { has: "release" },             // поле-массив: has | hasAny | hasAll

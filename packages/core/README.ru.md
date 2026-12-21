@@ -113,7 +113,7 @@ allow("read", "post", { where: { status: "archived" } });
 - [`withEnv(ability, env)`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/ability.ru.md#withenv--окружение-запроса) — подставляет окружение одного запроса — час, IP, прошла ли сессия MFA, — когда в объявлениях есть `env`, а правила читают его в `when`.
 - [`parseRules(json)`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/parse.ru.md) — проверяет недоверенный JSON правил на границе.
 - [`markLoaded`](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/relations.ru.md) — копия строки с заданной связью или с восстановленными связями, которые выбросил сериализатор.
-- `ConditionOperator` — `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `contains`, `exists`, `has`, `hasAny`, `hasAll`; `{ ref: "field" }` на месте значения [сравнивает два поля](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/conditions.ru.md#сравнение-двух-полей) строки.
+- `ConditionOperator` — `eq`, `ne`, `in`, `nin`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `endsWith`, `exists`, `has`, `hasAny`, `hasAll`; `{ ref: "field" }` на месте значения [сравнивает два поля](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/conditions.ru.md#сравнение-двух-полей) строки.
 - `ForbiddenError`, `RelationNotLoadedError` — два единственных класса в пакете.
 
 Что умеет `ability`:
@@ -190,7 +190,7 @@ ability.can("update", "post", post);
 ## Как это устроено
 
 - **Типы выводятся сами.** Одно объявление `defineAbilities` — дальше действия, ресурсы, поля и операторы подставляет редактор. Ручных дженериков нет, `any` нет.
-- **Мало весит и ничего не тянет.** Собрать ability и проверить строку — 3.7 kB gzip; вместе с валидацией пришедших правил — 5.4 kB. 0 зависимостей, только ESM, `sideEffects: false`.
+- **Мало весит и ничего не тянет.** Собрать ability и проверить строку — 3.8 kB gzip; вместе с валидацией пришедших правил — 5.4 kB. 0 зависимостей, только ESM, `sideEffects: false`.
 - **Скрытого состояния нет.** Кроме двух классов ошибок, классов в пакете нет. `buildAbility` ничего не мутирует и ничего не кеширует между запросами.
 - **Работает везде, где есть JavaScript.** Node, браузер, Cloudflare Workers, Vercel Edge, Deno, Bun — один и тот же бандл, без платформенных веток.
 
@@ -201,7 +201,7 @@ CASL — самая распространённая библиотека авт
 | Задача | CASL | @vetojs/core |
 |---|---|---|
 | Зависимости | 1 прямая, 4 в дереве | **0** |
-| Собрать ability и проверить строку | 6.3 kB gzip | **3.7 kB gzip** |
+| Собрать ability и проверить строку | 6.3 kB gzip | **3.8 kB gzip** |
 | Отдать права на клиент | пересобрать: `createMongoAbility(rules)` | тот же массив: `buildAbility(ac, rules)` |
 | Объявить действия и ресурсы | перечислить парами в дженерике | выводятся из `defineAbilities` |
 | Отфильтровать выборку в базе | адаптер под ORM, для SQL его нет | `ability.where()` отдаёт дерево условий, из него собирается `WHERE` |

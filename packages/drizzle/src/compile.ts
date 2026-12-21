@@ -39,6 +39,68 @@ const unknownWhenPresent = (column: Column): SQL =>
 
 const totalize = (predicate: SQL): SQL => sql`coalesce(${predicate}, false)`;
 
+const escapeLike = (value: string): string => {
+	return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+};
+
+const TEXT_SQL_TYPES: readonly string[] = [
+	"text",
+	"varchar",
+	"character varying",
+];
+
+const PADDED_TEXT_TYPES: readonly string[] = ["char", "character", "bpchar"];
+
+const sqlTypeName = (column: Column): string => {
+	const [base = ""] = column.getSQLType().split("(");
+
+	return base.trim().toLowerCase();
+};
+
+const isTextualColumn = (column: Column): boolean => {
+	return TEXT_SQL_TYPES.includes(sqlTypeName(column));
+};
+
+const textOperand = (column: Column): SQL => {
+	return isTextualColumn(column) ? sql`${column}` : sql`${column}::text`;
+};
+
+const isTextMatch = (op: ConditionOperator): boolean => {
+	return (
+		op === ConditionOperator.Contains ||
+		op === ConditionOperator.StartsWith ||
+		op === ConditionOperator.EndsWith
+	);
+};
+
+const encodedText = (
+	column: Column,
+	scalar: string,
+	op: ConditionOperator,
+): string => {
+	const encoded = column.mapToDriverValue(scalar);
+
+	if (typeof encoded !== "string") {
+		throw new Error(
+			`veto: operator "${op}" on column "${column.name}" encoded the rule value as ${typeof encoded}, not text — text matching needs a text driver value; fix the column's toDriver or the rule.`,
+		);
+	}
+
+	return encoded;
+};
+
+const likePattern = (
+	column: Column,
+	scalar: string,
+	op: ConditionOperator,
+	position: "prefix" | "suffix",
+): SQL => {
+	const escaped = escapeLike(encodedText(column, scalar, op));
+	const pattern = position === "prefix" ? `${escaped}%` : `%${escaped}`;
+
+	return sql`${sql.param(pattern)}`;
+};
+
 const UNKNOWN = sql`null::boolean`;
 
 const NAN_CAPABLE: readonly string[] = [
@@ -193,7 +255,10 @@ const scalarOrThrow = (
 		);
 	}
 
-	if (!postgresTakes(column, value)) {
+	if (
+		!(isTextMatch(op) && typeof value === "string") &&
+		!postgresTakes(column, value)
+	) {
 		throw new Error(
 			`veto: operator "${op}" on column "${column.name}" got ${String(value)}, which Postgres would reject or read as ${column.getSQLType()} rather than compare as can() does — fix the rule's value.`,
 		);
@@ -312,7 +377,21 @@ const SCALAR_COMPARISONS: Record<
 		totalize(lte(column, scalar)),
 	[ConditionOperator.Contains]: (column, scalar) =>
 		typeof scalar === "string"
-			? totalize(sql`strpos(${column}, ${sql.param(scalar, column)}) > 0`)
+			? totalize(
+					sql`strpos(${textOperand(column)}, ${sql.param(encodedText(column, scalar, ConditionOperator.Contains))}) > 0`,
+				)
+			: FALSE,
+	[ConditionOperator.StartsWith]: (column, scalar) =>
+		typeof scalar === "string"
+			? totalize(
+					sql`${textOperand(column)} like ${likePattern(column, scalar, ConditionOperator.StartsWith, "prefix")}`,
+				)
+			: FALSE,
+	[ConditionOperator.EndsWith]: (column, scalar) =>
+		typeof scalar === "string"
+			? totalize(
+					sql`${textOperand(column)} like ${likePattern(column, scalar, ConditionOperator.EndsWith, "suffix")}`,
+				)
 			: FALSE,
 };
 
@@ -363,7 +442,22 @@ const compileField = (
 		return compare(column, scalar);
 	}
 
-	if (op === ConditionOperator.Contains) {
+	if (isTextMatch(op)) {
+		if (typeof scalar === "string" && column.dataType === "custom") {
+			throw new Error(
+				`veto: operator "${op}" on column "${column.name}" has no honest SQL translation — the engine reads the decoded value while SQL reads the encoded text, and the two can disagree; compare the field with eq or store it in a built-in text column.`,
+			);
+		}
+
+		if (
+			typeof scalar === "string" &&
+			PADDED_TEXT_TYPES.includes(sqlTypeName(column))
+		) {
+			throw new Error(
+				`veto: operator "${op}" on column "${column.name}" has no honest SQL translation — the driver returns the space-padded value while Postgres trims the trailing spaces; use varchar or text.`,
+			);
+		}
+
 		return typeof scalar === "string" &&
 			!TEXTUAL_TYPES.includes(column.dataType)
 			? unknownWhenPresent(column)

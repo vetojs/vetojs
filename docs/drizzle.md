@@ -68,10 +68,13 @@ For one table without a map, `toDrizzle(ability.where("read", "post"), posts)` c
 |---|---|
 | `eq` / `ne` | `IS [NOT] NULL` for a null value, `=` / `<>` on a `NOT NULL` column, `IS [NOT] DISTINCT FROM` otherwise |
 | `gt gte lt lte`, `contains` | wrapped in `COALESCE(…, FALSE)`; an ordering on a string is unknown; `contains` is `strpos(…) > 0`, so `%` and `_` are plain characters |
+| `startsWith`, `endsWith` | `LIKE` with `%`, `_` and `\` escaped, wrapped in `COALESCE(…, FALSE)`; a prefix can use an index, a suffix cannot |
 | `in` / `nin` | `COALESCE(col IN (…), FALSE)` and its negation; an empty list is `FALSE` |
 | `exists` | `IS [NOT] NULL` |
 | `has hasAny hasAll` | `@>` / `&&` on the array column, `FALSE` for a `NULL` column |
 | `ref` | a comparison of the two columns; `NULL` or `NaN` on either side, or an ordering of two text columns, is unknown, as in the engine |
+
+Text matching (`contains`, `startsWith`, `endsWith`) casts a non-text column to text. On a `customType` column it is refused while the query is built: the engine reads the decoded value and SQL the encoded text, and the two can disagree. `char(n)` is refused for the same reason — the driver returns the space-padded value, which SQL trims. Compare a `customType` field with `eq`, and keep padded text in `varchar` or `text`.
 
 A value whose type does not match the column is answered as the engine answers it, unknown, rather than coerced by Postgres. A rule from JSON that does not fit its column — `has` on a text column, a word for a numeric one — is refused while the query is built or answered the same way; it never reaches Postgres as an error. A rule with no honest translation — an unknown operator or quantifier, a missing column, a relation without the map — throws while the query is built, so no SQL runs.
 

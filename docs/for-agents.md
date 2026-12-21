@@ -55,7 +55,7 @@ ability.can("update", "post", post);
 | `markLoaded` | `(row, relation, value) => row`<br>`(row, relations) => row` | a copy with the relation set; `null` for loaded-but-empty. Given a shape like `{ author: null, comments: [] }`, fills the relations a serializer dropped |
 | `ForbiddenError` | class | `.action`, `.resource`, `.violations?`; test with `ForbiddenError.is(error)` |
 | `RelationNotLoadedError` | class | `.relation` |
-| `ConditionOperator` | const object | the thirteen operators, for code that walks `where()` |
+| `ConditionOperator` | const object | the fifteen operators, for code that walks `where()` |
 
 | `ability` method | Returns | Use for |
 |---|---|---|
@@ -77,7 +77,7 @@ ability.can("update", "post", post);
 where: {
 	status: "published",                  // eq
 	views: { gte: 100 },                  // number, Date: gt gte lt lte
-	title: { contains: "release" },       // string
+	title: { contains: "release" },       // string: contains | startsWith | endsWith
 	authorId: { in: ["u1", "u2"] },
 	deletedAt: { exists: false },
 	tags: { has: "release" },             // array field: has | hasAny | hasAll

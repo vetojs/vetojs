@@ -14,6 +14,8 @@ type Eq<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -30,6 +32,8 @@ type Ne<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -46,6 +50,8 @@ type In<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -62,6 +68,8 @@ type Nin<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -78,6 +86,8 @@ type Gt<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -94,6 +104,8 @@ type Gte<V> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -110,6 +122,8 @@ type Lt<V> = {
 	gte?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -126,6 +140,8 @@ type Lte<V> = {
 	gte?: never;
 	lt?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -134,6 +150,8 @@ type Lte<V> = {
 
 type Contains = {
 	contains: string;
+	startsWith?: never;
+	endsWith?: never;
 	eq?: never;
 	ne?: never;
 	in?: never;
@@ -142,6 +160,42 @@ type Contains = {
 	gte?: never;
 	lt?: never;
 	lte?: never;
+	exists?: never;
+	has?: never;
+	hasAny?: never;
+	hasAll?: never;
+};
+
+type StartsWith = {
+	startsWith: string;
+	eq?: never;
+	ne?: never;
+	in?: never;
+	nin?: never;
+	gt?: never;
+	gte?: never;
+	lt?: never;
+	lte?: never;
+	contains?: never;
+	endsWith?: never;
+	exists?: never;
+	has?: never;
+	hasAny?: never;
+	hasAll?: never;
+};
+
+type EndsWith = {
+	endsWith: string;
+	eq?: never;
+	ne?: never;
+	in?: never;
+	nin?: never;
+	gt?: never;
+	gte?: never;
+	lt?: never;
+	lte?: never;
+	contains?: never;
+	startsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -159,6 +213,8 @@ type Exists = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	has?: never;
 	hasAny?: never;
 	hasAll?: never;
@@ -175,6 +231,8 @@ type Has<E> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	hasAny?: never;
 	hasAll?: never;
@@ -191,6 +249,8 @@ type HasAny<E> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAll?: never;
@@ -207,6 +267,8 @@ type HasAll<E> = {
 	lt?: never;
 	lte?: never;
 	contains?: never;
+	startsWith?: never;
+	endsWith?: never;
 	exists?: never;
 	has?: never;
 	hasAny?: never;
@@ -221,7 +283,7 @@ type ScalarOperators<V, R> =
 	| (V extends number | Date
 			? Gt<V | R> | Gte<V | R> | Lt<V | R> | Lte<V | R>
 			: never)
-	| (V extends string ? Contains : never);
+	| (V extends string ? Contains | StartsWith | EndsWith : never);
 
 type ArrayOperators<E> = Has<E> | HasAny<E> | HasAll<E> | Exists;
 

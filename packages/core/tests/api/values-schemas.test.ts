@@ -95,6 +95,10 @@ describe("a resource declared with a Standard Schema", () => {
 			}),
 			// @ts-expect-error a number holds no substring
 			allow("update", "doc", { values: { views: { contains: "1" } } }),
+			// @ts-expect-error a number holds no prefix
+			allow("update", "doc", { values: { views: { startsWith: "1" } } }),
+			// @ts-expect-error a number holds no suffix
+			allow("update", "doc", { values: { views: { endsWith: "1" } } }),
 			// @ts-expect-error a string is not ordered in values
 			allow("update", "doc", { values: { status: { gt: "a" } } }),
 			// @ts-expect-error the schema has no ghost

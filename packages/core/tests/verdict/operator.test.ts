@@ -240,6 +240,76 @@ describe("evaluateOperator", () => {
 		});
 	});
 
+	describe("startsWith", () => {
+		it("returns true when the string starts with the prefix", () => {
+			expect(evaluateOperator("startsWith", "published", "pub")).toBe(true);
+		});
+		it("returns false when the prefix is absent or elsewhere", () => {
+			expect(evaluateOperator("startsWith", "published", "lished")).toBe(false);
+			expect(evaluateOperator("startsWith", "unpublished", "pub")).toBe(false);
+		});
+		it("is case sensitive", () => {
+			expect(evaluateOperator("startsWith", "Published", "pub")).toBe(false);
+		});
+		it("returns false when the expected prefix is not a string", () => {
+			expect(evaluateOperator("startsWith", "published", 4)).toBe(false);
+			expect(evaluateOperator("startsWith", 42, 4)).toBe(false);
+		});
+		it("returns undefined for a present non-string actual", () => {
+			expect(evaluateOperator("startsWith", 42, "4")).toBeUndefined();
+			expect(evaluateOperator("startsWith", ["pub"], "pub")).toBeUndefined();
+		});
+		it("returns false for a null value", () => {
+			expect(evaluateOperator("startsWith", null, "p")).toBe(false);
+		});
+		it("returns undefined for an absent value", () => {
+			expect(evaluateOperator("startsWith", undefined, "p")).toBeUndefined();
+		});
+		it("returns true for an empty prefix", () => {
+			expect(evaluateOperator("startsWith", "hello", "")).toBe(true);
+			expect(evaluateOperator("startsWith", "", "")).toBe(true);
+		});
+		it("treats wildcard characters literally", () => {
+			expect(evaluateOperator("startsWith", "50% off", "50%")).toBe(true);
+			expect(evaluateOperator("startsWith", "50x off", "50%")).toBe(false);
+		});
+	});
+
+	describe("endsWith", () => {
+		it("returns true when the string ends with the suffix", () => {
+			expect(evaluateOperator("endsWith", "published", "ed")).toBe(true);
+		});
+		it("returns false when the suffix is absent or elsewhere", () => {
+			expect(evaluateOperator("endsWith", "published", "pub")).toBe(false);
+			expect(evaluateOperator("endsWith", "edge", "ed")).toBe(false);
+		});
+		it("is case sensitive", () => {
+			expect(evaluateOperator("endsWith", "PUBLISHED", "ed")).toBe(false);
+		});
+		it("returns false when the expected suffix is not a string", () => {
+			expect(evaluateOperator("endsWith", "published", 4)).toBe(false);
+			expect(evaluateOperator("endsWith", 42, 4)).toBe(false);
+		});
+		it("returns undefined for a present non-string actual", () => {
+			expect(evaluateOperator("endsWith", 42, "2")).toBeUndefined();
+			expect(evaluateOperator("endsWith", ["ed"], "ed")).toBeUndefined();
+		});
+		it("returns false for a null value", () => {
+			expect(evaluateOperator("endsWith", null, "d")).toBe(false);
+		});
+		it("returns undefined for an absent value", () => {
+			expect(evaluateOperator("endsWith", undefined, "d")).toBeUndefined();
+		});
+		it("returns true for an empty suffix", () => {
+			expect(evaluateOperator("endsWith", "hello", "")).toBe(true);
+			expect(evaluateOperator("endsWith", "", "")).toBe(true);
+		});
+		it("treats wildcard characters literally", () => {
+			expect(evaluateOperator("endsWith", "50%", "%")).toBe(true);
+			expect(evaluateOperator("endsWith", "50", "%")).toBe(false);
+		});
+	});
+
 	describe("exists", () => {
 		it("returns true when a present value is expected to exist", () => {
 			expect(evaluateOperator("exists", "value", true)).toBe(true);

@@ -439,6 +439,10 @@ describe("writing when", () => {
 			allow("read", "post", { when: { author: { role: "admin" } } }),
 			// @ts-expect-error contains reads a string, and the hour is a number
 			allow("read", "post", { when: { hour: { contains: "1" } } }),
+			// @ts-expect-error startsWith reads a string, and the hour is a number
+			allow("read", "post", { when: { hour: { startsWith: "1" } } }),
+			// @ts-expect-error endsWith reads a string, and the hour is a number
+			allow("read", "post", { when: { hour: { endsWith: "1" } } }),
 			// @ts-expect-error a condition names at least one key
 			allow("read", "post", { when: {} }),
 			// @ts-expect-error an environment key is compared with a value, never with another key

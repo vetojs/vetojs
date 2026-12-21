@@ -127,8 +127,13 @@ const validateFieldNode = (
 		return;
 	}
 
-	if (op === ConditionOperator.Contains && typeof value !== "string") {
-		errors.push(`${path}.value: expected a string for "contains"`);
+	const isStringOperator =
+		op === ConditionOperator.Contains ||
+		op === ConditionOperator.StartsWith ||
+		op === ConditionOperator.EndsWith;
+
+	if (isStringOperator && typeof value !== "string") {
+		errors.push(`${path}.value: expected a string for "${op}"`);
 		return;
 	}
 

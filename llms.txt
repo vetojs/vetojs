@@ -25,7 +25,7 @@ If you are generating code that uses this library, read [For agents](https://git
 ## Conditions
 
 - [Conditions](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/conditions.md): the shorthand, operators by field type, `{ ref }` to compare two fields of a row, the stored tree, unknown.
-- [Operators](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/operators.md): all thirteen, with the `null`, type-mismatch and `NaN` behaviour that keeps checks safe.
+- [Operators](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/operators.md): all fifteen, with the `null`, type-mismatch and `NaN` behaviour that keeps checks safe.
 - [Relations](https://github.com/ivan-yuldashev/vetojs/blob/main/docs/relations.md): conditions across related resources, and why a relation you forgot to load throws.
 
 ## Enforcing

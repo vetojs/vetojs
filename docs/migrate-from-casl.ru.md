@@ -73,10 +73,10 @@ const ability = buildAbility(ac, policyFor(currentUser));
 | `$eq $ne $in $nin $gt $gte $lt $lte` | `eq ne in nin gt gte lt lte` |
 | `{ $exists: false }` | `{ exists: false }` |
 | `$and` `$or` `$not` | `and` `or` `not` |
-| `{ $regex: /release/ }` | `{ contains: "release" }` — только подстрока |
+| `{ $regex: /release/ }` | `{ contains: "release" }` — только подстрока; `startsWith` / `endsWith` покрывают `^…` и `…$` |
 | `{ comments: { $elemMatch: { spam: true } } }` | `{ comments: { some: { spam: true } } }` — объявленная [связь](./relations.ru.md) |
 
-Аналогов нет у `$where`, `$regex` сложнее подстроки, `$size`, `$mod`, `$all`, `$nor`: ни одно из них не хранится как данные и не компилируется в SQL. Вынесите такое условие в колонку: `commentCount` вместо `$size`, флаг вместо `$where`. Чтобы сравнить два поля строки, используйте [`ref`](./conditions.ru.md#сравнение-двух-полей).
+Аналогов нет у `$where`, `$regex` сложнее `contains`, `startsWith` и `endsWith`, `$size`, `$mod`, `$all`, `$nor`: ни одно из них не хранится как данные и не компилируется в SQL. Вынесите такое условие в колонку: `commentCount` вместо `$size`, флаг вместо `$where`. Чтобы сравнить два поля строки, используйте [`ref`](./conditions.ru.md#сравнение-двух-полей).
 
 ## Проверки
 

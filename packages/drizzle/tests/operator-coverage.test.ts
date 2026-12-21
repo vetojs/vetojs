@@ -19,6 +19,8 @@ const target: Record<ConditionOperator, { field: string; value: unknown }> = {
 	[ConditionOperator.LessThan]: { field: "views", value: 1 },
 	[ConditionOperator.LessThanOrEqual]: { field: "views", value: 1 },
 	[ConditionOperator.Contains]: { field: "status", value: "raf" },
+	[ConditionOperator.StartsWith]: { field: "status", value: "pub" },
+	[ConditionOperator.EndsWith]: { field: "status", value: "hed" },
 	[ConditionOperator.Exists]: { field: "status", value: true },
 	[ConditionOperator.Has]: { field: "labels", value: "x" },
 	[ConditionOperator.HasAny]: { field: "labels", value: ["x"] },

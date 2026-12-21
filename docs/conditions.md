@@ -26,7 +26,7 @@ Sibling keys mean **and**; `and`, `or` and `not` group explicitly. A key naming 
 |---|---|
 | any scalar | `eq ne in nin exists`, and a bare value for `eq` |
 | `number`, `Date` | also `gt gte lt lte` |
-| `string` | also `contains` |
+| `string` | also `contains`, `startsWith`, `endsWith` |
 | array of scalars | `has hasAny hasAll exists` |
 | object, or array of objects | `exists` |
 
