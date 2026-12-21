@@ -47,9 +47,9 @@ const TEXT_SQL_TYPES: readonly string[] = [
 	"text",
 	"varchar",
 	"character varying",
-	"char",
-	"character",
 ];
+
+const PADDED_TEXT_TYPES: readonly string[] = ["char", "character", "bpchar"];
 
 const sqlTypeName = (column: Column): string => {
 	const [base = ""] = column.getSQLType().split("(");
@@ -443,6 +443,21 @@ const compileField = (
 	}
 
 	if (isTextMatch(op)) {
+		if (typeof scalar === "string" && column.dataType === "custom") {
+			throw new Error(
+				`veto: operator "${op}" on column "${column.name}" has no honest SQL translation — the engine reads the decoded value while SQL reads the encoded text, and the two can disagree; compare the field with eq or store it in a built-in text column.`,
+			);
+		}
+
+		if (
+			typeof scalar === "string" &&
+			PADDED_TEXT_TYPES.includes(sqlTypeName(column))
+		) {
+			throw new Error(
+				`veto: operator "${op}" on column "${column.name}" has no honest SQL translation — the driver returns the space-padded value while Postgres trims the trailing spaces; use varchar or text.`,
+			);
+		}
+
 		return typeof scalar === "string" &&
 			!TEXTUAL_TYPES.includes(column.dataType)
 			? unknownWhenPresent(column)

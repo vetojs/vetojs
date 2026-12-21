@@ -571,20 +571,6 @@ describe("toDrizzle — edge semantics", () => {
 				["views", "startsWith", 2, [], EVERY_ROW],
 				["status", "startsWith", 200, [], EVERY_ROW],
 				["status", "endsWith", 200, [], EVERY_ROW],
-				[
-					"tag",
-					"startsWith",
-					"a",
-					["published"],
-					["draft", "null-author", "null-status", "null-views"],
-				],
-				[
-					"tag",
-					"endsWith",
-					"pha",
-					["published"],
-					["draft", "null-author", "null-status", "null-views"],
-				],
 				["views", "in", [200, "10"], ["published"], ["null-views"]],
 				["views", "nin", [200, "10"], ["null-views"], ["published"]],
 				["status", "eq", 200, [], ["null-status"]],
@@ -599,7 +585,6 @@ describe("toDrizzle — edge semantics", () => {
 					["null-author", "null-status"],
 				],
 				["id", "gt", 5, [], []],
-				["tag", "contains", "x", [], EVERY_ROW],
 				["status", "gt", "b", [], ["null-status"]],
 				["tag", "gt", "b", [], ["null-author", "null-status", "null-views"]],
 				["labels", "contains", "x", [], ["null-views"]],
@@ -640,6 +625,14 @@ describe("toDrizzle — edge semantics", () => {
 				await expect(
 					db.select({ id: posts.id }).from(posts).where(filter),
 				).rejects.toThrow();
+			});
+
+			it("refuses text matching on a custom column, where the engine and SQL see different values", () => {
+				for (const op of ["contains", "startsWith", "endsWith"] as const) {
+					expect(() =>
+						toDrizzle({ field: "tag", op, value: "a" } as never, posts),
+					).toThrow(/no honest SQL translation/);
+				}
 			});
 
 			it("an ordering rule the engine can decide still compiles to a comparison", async () => {

@@ -3,6 +3,7 @@ import { buildAbility, defineAbilities, parseRules, shape } from "@vetojs/core";
 import { sql } from "drizzle-orm";
 import {
 	bigint,
+	char,
 	customType,
 	date,
 	integer,
@@ -31,6 +32,7 @@ type Item = {
 	uid: string | null;
 	mood: string | null;
 	code: string | null;
+	padded: string | null;
 };
 
 const ac = defineAbilities({
@@ -65,6 +67,7 @@ const items = pgTable("items", {
 	uid: uuid("uid"),
 	mood: mood("mood"),
 	code: escapedText("code"),
+	padded: char("padded", { length: 10 }),
 });
 
 const client = new PGlite();
@@ -85,14 +88,15 @@ beforeAll(async () => {
 			big bigint,
 			uid uuid,
 			mood mood,
-			code text
+			code text,
+			padded char(10)
 		)
 	`);
 	await db.execute(sql`
 		insert into items values
-			('a', 'hello', 1, 1.5, '{x}', '2026-01-01', '2026-01-01', '2026-01-01', 4611686018427387904, '00000000-0000-0000-0000-000000000001', 'happy', 'a%25b%5Fc%5Cd'),
-			('b', 'world', 2, 2.5, '{y}', '2026-06-01', '2026-06-01', '2026-06-01', 1, '00000000-0000-0000-0000-000000000002', 'sad', 'x%25y'),
-			('c', null, null, null, null, null, null, null, null, null, null, null)
+			('a', 'hello', 1, 1.5, '{x}', '2026-01-01', '2026-01-01', '2026-01-01', 4611686018427387904, '00000000-0000-0000-0000-000000000001', 'happy', 'a%25b%5Fc%5Cd', 'abcd'),
+			('b', 'world', 2, 2.5, '{y}', '2026-06-01', '2026-06-01', '2026-06-01', 1, '00000000-0000-0000-0000-000000000002', 'sad', 'x%25y', 'xy'),
+			('c', null, null, null, null, null, null, null, null, null, null, null, null)
 	`);
 });
 
@@ -272,18 +276,6 @@ describe("a text match on a column that is not plain SQL text", () => {
 			"endsWith on a timestamp column read as a string",
 			{ field: "stamp", op: "endsWith", value: "00:00:00" },
 		],
-		[
-			"contains on a custom column that encodes metacharacters",
-			{ field: "code", op: "contains", value: "%" },
-		],
-		[
-			"startsWith on a custom column that encodes metacharacters",
-			{ field: "code", op: "startsWith", value: "a%" },
-		],
-		[
-			"endsWith on a custom column that encodes metacharacters",
-			{ field: "code", op: "endsWith", value: "_c\\d" },
-		],
 	];
 
 	for (const [name, where] of cases) {
@@ -311,4 +303,40 @@ describe("a text match on a column that is not plain SQL text", () => {
 		expect(uuidSql).toContain("::text");
 		expect(textSql).not.toContain("::text");
 	});
+});
+
+describe("a text match with no honest SQL translation", () => {
+	const refused: [name: string, where: object][] = [
+		[
+			"contains on a custom column",
+			{ field: "code", op: "contains", value: "%" },
+		],
+		[
+			"startsWith on a custom column",
+			{ field: "code", op: "startsWith", value: "a%" },
+		],
+		[
+			"endsWith on a custom column",
+			{ field: "code", op: "endsWith", value: "_c\\d" },
+		],
+		[
+			"contains on a char column, whose value the driver pads",
+			{ field: "padded", op: "contains", value: " " },
+		],
+		[
+			"startsWith on a char column, whose value the driver pads",
+			{ field: "padded", op: "startsWith", value: "a" },
+		],
+		[
+			"endsWith on a char column, whose value the driver pads",
+			{ field: "padded", op: "endsWith", value: "d" },
+		],
+	];
+
+	for (const [name, where] of refused) {
+		it(`${name}: is refused while the query is built, so no SQL runs`, async () => {
+			expect(await outcome(permitted(where))).toBe("refused");
+			expect(await outcome(vetoed(where))).toBe("refused");
+		});
+	}
 });
